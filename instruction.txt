@@ -1,0 +1,63 @@
+Studi Kasus 1: Aplikasi Jurnal Harian (Shared Preferences + Internal Storage)
+Aspek Detail
+Nama Aplikasi DailyJournal - Catatan Harian Pribadi
+Komponen Penyimpanan Shared Preferences (pengaturan), Internal
+Storage (konten jurnal)
+Deskripsi Kasus
+Buatlah aplikasi catatan harian sederhana di mana pengguna dapat menulis jurnal,
+menyimpannya, dan membaca kembali entri sebelumnya. Preferensi pengguna (nama, tema,
+reminder) disimpan di Shared Preferences, sedangkan isi jurnal disimpan sebagai file teks di
+Internal Storage.
+Kebutuhan Fungsional
+1. Pengguna dapat memasukkan nama di setup pertama (disimpan di SharedPreferences)
+2. Pengguna dapat memilih tema gelap/terang (disimpan di SharedPreferences)
+3. Pengguna dapat menulis entri jurnal dengan tanggal otomatis
+4. Entri jurnal disimpan sebagai file .txt di Internal Storage
+5. Pengguna dapat membaca kembali entri jurnal yang tersimpan
+6. Daftar semua entri tampil diurutkan berdasarkan tanggal terbaru
+
+Struktur Data
+
+// SharedPreferences — Pengaturan
+KEY_USER_NAME = "user_name"
+KEY_DARK_MODE = "dark_mode"
+KEY_REMINDER = "reminder_enabled"
+// Internal Storage — Format nama file
+// journal_YYYY-MM-DD_HH-mm-ss.txt
+// Contoh: journal_2024-04-02_14-30-00.txt
+// Format isi file jurnal:
+// Line 1: Judul
+// Line 2: Tanggal lengkap
+// Line 3+: Isi jurnal
+Pemrograman Perangkat Bergerak | Pertemuan 5 | Universitas Pertamina
+Modul Pengayaan Praktikum PPM - P5
+Spesifikasi UI
+• SplashScreen: Cek apakah pengguna sudah setup. Jika belum, tampilkan form nama.
+• MainActivity: List entri jurnal (RecyclerView) + FAB untuk tambah entri baru.
+• WriteActivity: EditText untuk judul dan isi, tombol Simpan.
+• ReadActivity: Tampilan teks entri jurnal yang dipilih.
+• SettingsActivity: Toggle dark mode, ubah nama pengguna.
+Kode Starter
+class JournalManager(private val context: Context) {
+fun saveEntry(title: String, content: String) {
+val timestamp = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss",
+Locale.getDefault()).format(Date())
+val filename = "journal_${timestamp}.txt"
+val fullContent = "$title\n${Date()}\n\n$content"
+context.openFileOutput(filename, Context.MODE_PRIVATE).use {
+it.write(fullContent.toByteArray())
+}
+}
+fun getAllEntries(): List<String> {
+return context.fileList()
+.filter { it.startsWith("journal_") }
+.sortedDescending() // terbaru di atas
+}
+fun readEntry(filename: String): String {
+return context.openFileInput(filename)
+.bufferedReader().readText()
+}
+fun deleteEntry(filename: String) {
+context.deleteFile(filename)
+}
+}
